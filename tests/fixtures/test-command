@@ -1,0 +1,13 @@
+#!/bin/sh
+# Keep a regular executable at the validation boundary even on systems
+# where the coreutils commands are symlinks to a multicall binary.
+set -eu
+command=$1
+shift
+case "$command" in
+  cat) exec /bin/cat "$@" ;;
+  sleep) exec /bin/sleep "$@" ;;
+  echo) exec /bin/echo "$@" ;;
+  yes) exec /usr/bin/yes "$@" ;;
+  *) exit 64 ;;
+esac

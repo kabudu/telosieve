@@ -30,7 +30,7 @@ def main() -> int:
     expected = {
         "license": "Apache-2.0",
         "repository": "https://github.com/kabudu/telosieve",
-        "homepage": "https://kabudu.github.io/telosieve/",
+        "homepage": "https://telosieve.deliberium.ai/",
         "readme": "README.md",
         "rust-version": "1.97",
         "publish": ["crates-io"],

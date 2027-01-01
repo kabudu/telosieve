@@ -31,6 +31,7 @@ fn executable_contract_applies_and_refuses_untrusted_adapter_shapes() {
         .join("scripts/reference-integration-adapter.py")
         .canonicalize()
         .unwrap();
+    let command = root.join("tests/fixtures/test-command");
     let response_path = directory.join("response.json");
     let response = serde_json::to_vec(
         &serde_json::from_slice::<telosieve::integration::IntegrationResponse>(
@@ -110,8 +111,8 @@ fn executable_contract_applies_and_refuses_untrusted_adapter_shapes() {
         "ledger_path": ledger_path,
         "observation_trust_path": trust_path,
         "observation_sources": envelope_paths.iter().map(|path| json!({
-            "executable_path": "/bin/cat",
-            "arguments": [path],
+            "executable_path": command,
+            "arguments": ["cat", path],
         })).collect::<Vec<_>>(),
         "adapter": {
             "executable_path": adapter,
@@ -174,8 +175,8 @@ fn executable_contract_applies_and_refuses_untrusted_adapter_shapes() {
     }
 
     write(&response_path, &response);
-    configuration["adapter"]["executable_path"] = json!("/bin/sleep");
-    configuration["adapter"]["arguments"] = json!(["6"]);
+    configuration["adapter"]["executable_path"] = json!(command);
+    configuration["adapter"]["arguments"] = json!(["sleep", "6"]);
     write(&config_path, &serde_json::to_vec(&configuration).unwrap());
     let started = std::time::Instant::now();
     let timed_out_adapter = run(env!("CARGO_BIN_EXE_telosieve"), &config_path);
@@ -189,8 +190,8 @@ fn executable_contract_applies_and_refuses_untrusted_adapter_shapes() {
         &oversized_path,
         &vec![b'x'; telosieve::integration::MAX_RESPONSE_BYTES + 1],
     );
-    configuration["adapter"]["executable_path"] = json!("/bin/cat");
-    configuration["adapter"]["arguments"] = json!([oversized_path]);
+    configuration["adapter"]["executable_path"] = json!(command);
+    configuration["adapter"]["arguments"] = json!(["cat", oversized_path]);
     write(&config_path, &serde_json::to_vec(&configuration).unwrap());
     let oversized = run(env!("CARGO_BIN_EXE_telosieve"), &config_path);
     assert!(!oversized.status.success());

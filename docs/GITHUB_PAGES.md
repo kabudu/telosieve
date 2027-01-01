@@ -13,9 +13,9 @@ No runtime dependency, permission, telemetry, or safety claim is added.
 
 ## Current status
 
-The Telosieve website is live at <https://kabudu.github.io/telosieve/> and
-deploys from reviewed `master` through `.github/workflows/pages.yml`. GitHub
-Pages is configured with the workflow publishing source and enforced HTTPS.
+The Telosieve website is live at <https://telosieve.deliberium.ai/> and
+deploys from reviewed `master` to Cloudflare Pages (see `../CLOUDFLARE.md`).
+GitHub Pages publishes only legacy redirects through `.github/workflows/pages.yml`.
 
 The launch deployment was verified from source commit
 `08df159a6ddbcdf4e3784d01a84dd90c6beb5125`: Pages run `31324873576` and

@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Move the website to https://telosieve.deliberium.ai/ and redirect GitHub Pages bookmarks.
+- Refresh locked dependencies and supply-chain evidence. Exercise CLI contracts through a regular executable fixture on symlink-based Linux installations.
+
 - Explain the website's purpose, evaluation steps, limitations, and local
   quickstart in plain language instead of unexplained research terminology.
 
