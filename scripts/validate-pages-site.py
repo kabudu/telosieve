@@ -109,8 +109,8 @@ def main() -> int:
         errors.append("site omits required semantic or metadata boundary")
     for phrase in (
         "<title>Telosieve | Question the instruction</title>",
-        'property="og:url" content="https://kabudu.github.io/telosieve/"',
-        'property="og:image" content="https://kabudu.github.io/telosieve/assets/social-card-1200x630.png"',
+        'property="og:url" content="https://telosieve.deliberium.ai/"',
+        'property="og:image" content="https://telosieve.deliberium.ai/assets/social-card-1200x630.png"',
         'figure tabindex="0" aria-describedby="architecture-scroll-instruction architecture-caption"',
         'id="architecture-scroll-instruction"',
         'It does not automatically stop other tools from acting.',
