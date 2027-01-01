@@ -35,6 +35,7 @@ impl Drop for Directory {
 }
 
 fn config(kubectl: &Path, kubeconfig: &Path, trust: &Path, envelopes: &[PathBuf]) -> Value {
+    let command = fs::canonicalize("tests/fixtures/test-command").unwrap();
     json!({
         "schema_version": LIVE_CONFIG_SCHEMA_VERSION,
         "mode": "kubernetes-live",
@@ -43,8 +44,8 @@ fn config(kubectl: &Path, kubeconfig: &Path, trust: &Path, envelopes: &[PathBuf]
         "ledger_path": "ledger.jsonl",
         "observation_trust_path": trust,
         "observation_sources": envelopes.iter().map(|path| json!({
-            "executable_path": "/bin/cat",
-            "arguments": [path]
+            "executable_path": command,
+            "arguments": ["cat", path]
         })).collect::<Vec<_>>(),
         "kubernetes": {
             "kubectl_path": kubectl,
@@ -248,13 +249,12 @@ fn live_collector_uses_four_reads_and_fails_closed_on_drift() {
     fs::write(&envelopes[0], original_envelope).unwrap();
 
     let original_config: Value = serde_json::from_slice(&fs::read(&config_path).unwrap()).unwrap();
-    for (source_case, executable, arguments) in [
-        ("malformed", "/bin/echo", json!(["not-json"])),
-        ("oversized", "/usr/bin/yes", json!([])),
-        ("timeout", "/bin/sleep", json!(["6"])),
+    for (source_case, arguments) in [
+        ("malformed", json!(["echo", "not-json"])),
+        ("oversized", json!(["yes"])),
+        ("timeout", json!(["sleep", "6"])),
     ] {
         let mut hostile = original_config.clone();
-        hostile["observation_sources"][0]["executable_path"] = executable.into();
         hostile["observation_sources"][0]["arguments"] = arguments;
         fs::write(&config_path, serde_json::to_vec(&hostile).unwrap()).unwrap();
         let _ = fs::remove_file(directory.0.join("certificate.json"));
@@ -270,12 +270,13 @@ fn live_collector_uses_four_reads_and_fails_closed_on_drift() {
     }
     fs::write(&config_path, serde_json::to_vec(&original_config).unwrap()).unwrap();
 
-    let executable_before = fs::read("/bin/cat").unwrap();
+    let command = fs::canonicalize("tests/fixtures/test-command").unwrap();
+    let executable_before = fs::read(&command).unwrap();
     let mut collision = original_config;
-    collision["certificate_path"] = "/bin/cat".into();
+    collision["certificate_path"] = json!(command);
     fs::write(&config_path, serde_json::to_vec(&collision).unwrap()).unwrap();
     let _ = fs::remove_file(directory.0.join("ledger.jsonl"));
     assert!(!run(None).status.success());
-    assert_eq!(fs::read("/bin/cat").unwrap(), executable_before);
+    assert_eq!(fs::read(command).unwrap(), executable_before);
     assert!(!directory.0.join("ledger.jsonl").exists());
 }
